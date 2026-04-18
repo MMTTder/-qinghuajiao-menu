@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>青花驕｜線上點餐</title>
+  <meta name="description" content="青花驕線上點餐頁" />
+  <style>
+    :root{
+      --bg:#f7f7f8;
+      --card:#ffffff;
+      --text:#24343a;
+      --muted:#8b97a3;
+      --brand:#004d52;
+      --brand-2:#0b676d;
+      --gold:#c69c55;
+      --gold-light:#e5c185;
+      --line:#e8ecef;
+      --danger:#d92d20;
+      --shadow:0 10px 30px rgba(0,0,0,.07);
+      --radius:20px;
+      --radius-sm:14px;
+      --container:980px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+    body.modal-open{overflow:hidden}
+    a{text-decoration:none;color:inherit}
+    button{font:inherit}
+    .app{min-height:100vh}
+    .header{
+      position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--brand),#015b62);
+      color:#fff;border-bottom:1px solid rgba(229,193,133,.35)
+    }
+    .header-inner{max-width:var(--container);margin:0 auto;padding:16px 16px 22px}
+    .brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand-wrap{display:flex;align-items:flex-end;gap:10px;min-width:0}
+    .brand-title{margin:0;color:var(--gold-light);font-size:24px;font-weight:900;letter-spacing:.08em}
+    .brand-sub{font-size:10px;opacity:.62;letter-spacing:.24em;white-space:nowrap}
+    .tag{background:var(--gold-light);color:var(--brand);padding:6px 10px;border-radius:12px;font-size:12px;font-weight:900;white-space:nowrap}
+    .hero-space{height:90px}
+    .nav{
+      position:sticky;top:92px;z-index:45;background:rgba(255,255,255,.95);backdrop-filter:saturate(180%) blur(8px);
+      border-bottom:1px solid var(--line)
+    }
+    .nav-inner{
+      max-width:var(--container);margin:0 auto;padding:10px 12px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none
+    }
+    .nav-inner::-webkit-scrollbar{display:none}
+    .nav-btn{
+      border:none;background:#eef0f2;color:#5f6b76;padding:12px 16px;border-radius:999px;
+      font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer
+    }
+    .nav-btn.active{background:var(--brand);color:var(--gold-light);box-shadow:0 8px 20px rgba(0,77,82,.18)}
+    .main{padding:18px 14px 120px}
+    .container{max-width:var(--container);margin:0 auto}
+    .section-stack{display:flex;flex-direction:column;gap:16px}
+    .set-card,.list-wrap{
+      background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden
+    }
+    .set-head{
+      padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;background:#fff
+    }
+    .set-head.expanded{background:var(--brand);color:#fff}
+    .set-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+    .set-title{margin:0;font-size:18px;font-weight:900;color:var(--brand)}
+    .set-head.expanded .set-title{color:var(--gold-light)}
+    .limited{background:var(--gold-light);color:var(--brand);font-size:10px;font-weight:900;padding:4px 8px;border-radius:10px}
+    .set-desc{font-size:12px;color:var(--muted)}
+    .set-head.expanded .set-desc{color:rgba(255,255,255,.75)}
+    .price-wrap{text-align:right;flex-shrink:0}
+    .price{font-size:24px;font-weight:900;color:var(--gold)}
+    .set-head.expanded .price{color:var(--gold-light)}
+    .arrow{font-size:18px;color:#7db6cc}
+    .set-head.expanded .arrow{color:#d4e4eb}
+    .set-body{display:none;padding:18px;background:#fbfcfc;border-top:1px solid rgba(229,193,133,.2)}
+    .set-body.open{display:block}
+    .section-block{margin-bottom:20px}
+    .section-title{
+      font-size:12px;font-weight:900;color:var(--brand);padding-left:10px;border-left:4px solid var(--gold);margin-bottom:8px;
+      letter-spacing:.08em
+    }
+    .section-note{font-size:12px;color:var(--gold);font-weight:800;margin:0 0 10px 14px}
+    .section-helper{font-size:12px;color:var(--muted);margin:8px 0 0 14px}
+    .option-list{display:flex;flex-direction:column;gap:8px}
+    .option-item{
+      width:100%;display:flex;align-items:flex-start;gap:12px;padding:14px 14px;border:1px solid var(--line);border-radius:16px;
+      background:#fff;cursor:pointer;text-align:left
+    }
+    .option-item.fixed{cursor:default;background:#f3f5f6;color:#7f8b97}
+    .option-item.selected{border-color:var(--brand);background:rgba(0,77,82,.04)}
+    .option-mark{
+      width:22px;height:22px;border-radius:999px;border:1px solid #cfd7dd;display:flex;align-items:center;justify-content:center;
+      font-size:12px;line-height:1;flex:0 0 auto;background:#fff;color:transparent
+    }
+    .option-item.selected .option-mark{background:var(--brand);border-color:var(--brand);color:#fff}
+    .option-item.fixed .option-mark{background:var(--brand);border-color:var(--brand);color:#fff}
+    .option-text{font-size:14px;font-weight:800;line-height:1.45}
+    .option-item.fixed .option-text{font-style:italic}
+    .add-set-btn,.add-btn,.checkout-btn,.drawer-btn{
+      border:none;cursor:pointer;transition:transform .12s ease,opacity .2s ease
+    }
+    .add-set-btn:active,.add-btn:active,.checkout-btn:active,.drawer-btn:active{transform:scale(.98)}
+    .add-set-btn{
+      width:100%;margin-top:10px;padding:16px;border-radius:16px;background:var(--brand);color:var(--gold-light);font-weight:900;font-size:16px
+    }
+    .list-wrap{display:flex;flex-direction:column}
+    .list-item{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px;border-bottom:1px solid #f0f2f4
+    }
+    .list-item:last-child{border-bottom:none}
+    .item-name{font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .item-price{font-size:24px;font-weight:900;color:var(--gold);margin-top:4px}
+    .hot{font-size:14px}
+    .add-btn{
+      width:48px;height:48px;border-radius:16px;background:var(--brand);color:var(--gold-light);font-size:28px;flex:0 0 auto
+    }
+    .fab-wrap{position:fixed;left:0;right:0;bottom:18px;padding:0 16px;z-index:60;display:none}
+    .fab-wrap.show{display:block}
+    .drawer-btn{
+      max-width:var(--container);width:100%;margin:0 auto;height:82px;border-radius:28px;background:var(--brand);color:#fff;
+      display:flex;align-items:center;justify-content:space-between;padding:0 20px;border:2px solid rgba(229,193,133,.28);box-shadow:0 16px 34px rgba(0,0,0,.18)
+    }
+    .drawer-left{display:flex;align-items:center;gap:14px}
+    .cart-icon{
+      position:relative;width:52px;height:52px;border-radius:18px;background:rgba(229,193,133,.12);display:flex;align-items:center;justify-content:center;
+      color:var(--gold-light);font-size:24px
+    }
+    .count-badge{
+      position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;border-radius:999px;background:var(--danger);color:#fff;
+      display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid var(--brand)
+    }
+    .total-label{font-size:10px;letter-spacing:.18em;opacity:.58;font-weight:900;margin-bottom:3px}
+    .total-value{font-size:28px;font-weight:900;color:var(--gold-light);line-height:1}
+    .drawer-right{text-align:center;font-size:11px;font-weight:900;letter-spacing:.12em}
+    .modal{position:fixed;inset:0;z-index:70;background:#fff;display:none;flex-direction:column}
+    .modal.open{display:flex}
+    .modal-head{
+      position:sticky;top:0;background:#fff;z-index:2;padding:18px 16px;border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:12px
+    }
+    .modal-title{margin:0;font-size:28px;font-weight:900;color:var(--brand)}
+    .close-btn{
+      width:42px;height:42px;border:none;border-radius:999px;background:#f2f4f5;cursor:pointer;font-size:24px
+    }
+    .modal-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+    .empty{
+      color:var(--muted);text-align:center;padding:64px 20px;font-weight:800;background:#fff;border:1px dashed #d7dfe5;border-radius:20px
+    }
+    .cart-row{
+      border-bottom:1px solid #f0f2f4;padding-bottom:16px;display:flex;flex-direction:column;gap:14px
+    }
+    .cart-row:last-child{border-bottom:none}
+    .cart-title{font-size:20px;font-weight:900;color:#1d2b31;margin-bottom:4px}
+    .cart-price{font-size:20px;font-weight:900;color:var(--gold);margin-bottom:8px}
+    .detail-list{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#65727d;line-height:1.45}
+    .detail-list strong{color:#34434a}
+    .qty-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .qty-box{
+      display:flex;align-items:center;gap:12px;background:#f2f4f5;border:1px solid #e2e7eb;padding:9px 12px;border-radius:16px
+    }
+    .qty-btn{border:none;background:transparent;font-size:22px;cursor:pointer;color:var(--brand);width:28px;height:28px}
+    .qty-num{min-width:20px;text-align:center;font-size:18px;font-weight:900}
+    .remove-btn{border:none;background:transparent;font-size:21px;color:#bcc5cc;cursor:pointer}
+    .modal-foot{
+      border-top:2px solid #eef1f4;background:#f8f9fa;padding:16px;display:flex;flex-direction:column;gap:16px
+    }
+    .pay-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+    .pay-label{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:900;margin-bottom:6px}
+    .pay-total{font-size:42px;font-weight:900;color:var(--brand);line-height:1}
+    .pay-note{font-size:12px;color:var(--muted);text-align:right;line-height:1.55;white-space:pre-line;font-style:italic}
+    .checkout-btn{width:100%;padding:18px;border-radius:24px;background:var(--gold);color:var(--brand);font-weight:900;font-size:22px}
+    .summary-box{
+      background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;line-height:1.6;font-size:14px;white-space:pre-wrap;display:none
+    }
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .secondary-btn{
+      border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font-weight:800;cursor:pointer
+    }
+    .footnote{
+      font-size:12px;color:var(--muted);margin-top:6px
+    }
+    @media (max-width: 720px){
+      .brand-title{font-size:22px}
+      .brand-sub{display:none}
+      .hero-space{height:68px}
+      .nav{top:82px}
+      .set-title{font-size:17px}
+      .price{font-size:22px}
+      .item-name{font-size:16px}
+      .item-price{font-size:22px}
+      .modal-title{font-size:24px}
+      .pay-total{font-size:36px}
+      .drawer-btn{height:76px}
+      .total-value{font-size:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand-row">
+          <div class="brand-wrap">
+            <h1 class="brand-title">青花驕</h1>
+            <div class="brand-sub">CHIN HUA JIAO</div>
+          </div>
+          <div class="tag">故宮聯名</div>
+        </div>
+        <div class="hero-space"></div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <div class="nav-inner" id="categoryNav"></div>
+    </nav>
+
+    <main class="main">
+      <div class="container" id="content"></div>
+    </main>
+
+    <div class="fab-wrap" id="fabWrap">
+      <button class="drawer-btn" id="openCartBtn" type="button">
+        <div class="drawer-left">
+          <div class="cart-icon">🛒<span class="count-badge" id="cartCount">0</span></div>
+          <div>
+            <div class="total-label">TOTAL AMOUNT</div>
+            <div class="total-value" id="cartTotalSmall">$0</div>
+          </div>
+        </div>
+        <div class="drawer-right">
+          <div style="font-size:18px;line-height:1">⌃</div>
+          <div>VIEW ORDER</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <section class="modal" id="cartModal" aria-hidden="true">
+    <div class="modal-head">
+      <h2 class="modal-title">您的點餐清單</h2>
+      <button class="close-btn" id="closeCartBtn" type="button">×</button>
+    </div>
+    <div class="modal-body" id="cartBody"></div>
+    <div class="modal-foot">
+      <div class="pay-row">
+        <div>
+          <div class="pay-label">TOTAL PAYABLE</div>
+          <div class="pay-total" id="cartTotalLarge">$0</div>
+        </div>
+        <div class="pay-note">* 需加收 10% 服務費
+* 飲酒過量有害健康</div>
+      </div>
+      <div class="toolbar">
+        <button class="secondary-btn" id="buildSummaryBtn" type="button">產生訂單摘要</button>
+        <button class="secondary-btn" id="copySummaryBtn" type="button">複製摘要</button>
+      </div>
+      <div class="summary-box" id="summaryBox"></div>
+      <button class="checkout-btn" id="checkoutBtn" type="button">確認送出訂單</button>
+      <div class="footnote">此頁為靜態展示／收單用途，實際結帳流程可再串接表單或 LINE。</div>
+    </div>
+  </section>
+
+  <script>
+    const menuData = {
+      sets: [
+        {
+          id: 'set-npm-2',
+          name: '國寶驕饗宴 (雙人)',
+          price: 1988,
+          description: '故宮聯名限定：翠玉白菜 / 肉形石 / 屠蘇酒香',
+          sections: [
+            { title: '鍋底 (擇一)', options: ['青花椒麻辣鍋', '青麻椒肥牛鍋', '驕香松露菌菇鍋', '酸菜白肉鍋'], type: 'radio', note: '鴛鴦鍋加價$168' },
+            { title: '經典逸品 (固定)', options: ['驕宴翠玉白菜', '驕麻肉形石'], type: 'fixed' },
+            { title: '主餐 (固定)', options: ['【屠蘇酒香牛豚盛宴】', '特製板腱牛', '特選豬梅花'], type: 'fixed' },
+            { title: '馥郁主食 (擇一)', options: ['手感拉麵', '紅薯粉條', '烏龍麵'], type: 'radio' },
+            { title: '加購升級', options: ['+$399 換購驕公鼎肩小排牛肉麵'], type: 'checkbox' },
+            { title: '蔬菜菇類 (固定)', options: ['彩蔬寶盒'], type: 'fixed' },
+            { title: '麻辣搭檔 (擇一)', options: ['老油條', '多肉排骨酥', '海鮮腐皮'], type: 'radio' },
+            { title: '御膳甜點 (固定)', options: ['青韻椒香綠玉糕 (2顆)'], type: 'fixed' },
+            { title: '飲品/冰品 (擇一)', options: ['青花椒冰淇淋 (2個)', '秘製酸梅汁 (920cc)', '冰鎮白桃烏龍 (1000cc)'], type: 'radio' }
+          ]
+        },
+        {
+          id: 'set-npm-4',
+          name: '國寶驕饗宴 (四人)',
+          price: 3988,
+          description: '故宮聯名限定：升級牛三拼與仙氣海宴',
+          sections: [
+            { title: '鍋底 (擇一)', options: ['青花椒麻辣鍋', '青麻椒肥牛鍋', '驕香松露菌菇鍋', '酸菜白肉鍋'], type: 'radio', note: '鴛鴦鍋加價$168' },
+            { title: '經典逸品 (固定)', options: ['驕宴翠玉白菜', '驕麻肉形石'], type: 'fixed' },
+            { title: '主餐 (固定)', options: ['【屠蘇酒香牛三拼盛宴】', '安格斯無骨肩小排', '雪花牛', '牛梅花'], type: 'fixed' },
+            { title: '海宴鮮饌 (固定)', options: ['仙氣海宴'], type: 'fixed' },
+            { title: '馥郁主食 (擇一)', options: ['手感拉麵', '紅薯粉條', '烏龍麵'], type: 'radio' },
+            { title: '加購升級', options: ['+$399 換購驕公鼎肩小排牛肉麵'], type: 'checkbox' },
+            { title: '蔬菜菇類 (固定)', options: ['彩蔬寶盒'], type: 'fixed' },
+            { title: '麻辣搭檔 (擇一)', options: ['老油條', '多肉排骨酥', '海鮮腐皮'], type: 'radio' },
+            { title: '御膳甜點 (固定)', options: ['青韻椒香綠玉糕 (4顆)'], type: 'fixed' },
+            { title: '飲品/冰品 (擇一)', options: ['青花椒冰淇淋 (4個)', '秘製酸梅汁 (920cc)', '冰鎮白桃烏龍 (1000cc)'], type: 'radio' }
+          ]
+        },
+        {
+          id: 'set-relax-2',
+          name: '樂饗解憂 (雙人青花宴)',
+          price: 1638,
+          description: '高CP值經典雙人餐',
+          sections: [
+            { title: '1. 鍋底 (擇一)', options: ['青花椒麻辣鍋', '青麻椒肥牛鍋', '驕香松露菌菇鍋', '酸菜白肉鍋'], type: 'radio' },
+            { title: '2. 人氣肉品 (擇二)', options: ['特選板腱牛', '牛培根', '特選豬梅花', '帶皮豬五花'], type: 'multi', max: 2, note: '加價$468升級牛三拼' },
+            { title: '3. 餃丸滑/海鮮 (擇一)', options: ['鮮蝦滑', '墨魚滑', '鮮蝦蛤蠣'], type: 'radio' },
+            { title: '4. 蔬菜菇類 (固定)', options: ['彩蔬寶盒'], type: 'fixed' },
+            { title: '5. 麻辣搭檔 (擇一)', options: ['老油條', '多肉排骨酥', '海鮮腐皮'], type: 'radio' },
+            { title: '6. 馥郁主食 (擇一)', options: ['手感拉麵', '紅薯粉條', '烏龍麵'], type: 'radio' },
+            { title: '7. 沁心涼飲 (擇一)', options: ['秘製酸梅汁', '冰鎮青花烏龍', '葡萄柚果汁', '青花椒冰淇淋 (2個)'], type: 'radio' }
+          ]
+        },
+        {
+          id: 'set-happy-4',
+          name: '歡愉無憂 (四人青花宴)',
+          price: 3188,
+          description: '海陸豐盛四人饗宴',
+          sections: [
+            { title: '1. 鍋底 (擇一)', options: ['青花椒麻辣鍋', '青麻椒肥牛鍋', '驕香松露菌菇鍋', '酸菜白肉鍋'], type: 'radio' },
+            { title: '2. 豐盛主餐 (擇一)', options: ['仙氣海宴', '牛三拼盛宴'], type: 'radio', note: '加價$218升級頂級系列' },
+            { title: '3. 人氣肉品 (擇一)', options: ['牛培根', '帶皮豬五花', '滑嫩去骨雞腿肉'], type: 'radio' },
+            { title: '4. 經典肉品 (擇一)', options: ['雪花牛', '小羔羊', '特選豬梅花'], type: 'radio' },
+            { title: '5. 人氣必點 (擇一)', options: ['鮮蝦滑', '墨魚滑', '青花椒麻口水雞'], type: 'radio' },
+            { title: '6. 噴香滷味 (擇一)', options: ['牽腸掛肚滷味拼盤', '百轉千迴大腸頭'], type: 'radio' },
+            { title: '7. 蔬菜菇類 (固定)', options: ['彩蔬寶盒'], type: 'fixed' },
+            { title: '8. 麻辣搭檔 (擇一)', options: ['老油條', '多肉排骨酥', '海鮮腐皮'], type: 'radio' },
+            { title: '9. 馥郁主食 (擇一)', options: ['手感拉麵', '紅薯粉條', '烏龍麵'], type: 'radio' },
+            { title: '10. 沁心涼飲 (擇一)', options: ['秘製酸梅汁', '冰鎮青花烏龍', '葡萄柚果汁', '青花椒冰淇淋 (4個)'], type: 'radio' }
+          ]
+        },
+        {
+          id: 'set-luxury-2',
+          name: '輕奢 A5 和牛 (雙人)',
+          price: 2588,
+          description: '日本 A5 和牛奢華饗宴',
+          sections: [
+            { title: '1. 鍋底 (擇一)', options: ['青花椒麻辣鍋', '青麻椒肥牛鍋', '驕香松露菌菇鍋', '酸菜白肉鍋'], type: 'radio' },
+            { title: '2. 極品盛宴 (擇一)', options: ['仙氣頂級 A5 和牛三拼盛宴', '仙氣頂級海宴'], type: 'radio' },
+            { title: '3. 餃丸滑/海鮮 (擇一)', options: ['鮮蝦滑', '墨魚滑'], type: 'radio' },
+            { title: '4. 噴香滷味 (擇一)', options: ['百轉千迴大腸頭', '蜂巢牛肚', '膠原牛筋'], type: 'radio' },
+            { title: '5. 蔬菜菇類 (固定)', options: ['彩蔬寶盒'], type: 'fixed' },
+            { title: '6. 麻辣搭檔 (固定)', options: ['老油條'], type: 'fixed' },
+            { title: '7. 沁心涼飲 (擇一)', options: ['秘製酸梅汁', '冰鎮白桃烏龍', '葡萄柚果汁', '青花椒冰淇淋 (2個)'], type: 'radio' }
+          ]
+        }
+      ],
+      meat: [
+        { id: 'm1', name: '日本頂級 A5 黑毛和牛 (限量)', price: 1688, hot: true },
+        { id: 'm2', name: '仙氣頂級牛三拼盛宴 (3-4人)', price: 1198 },
+        { id: 'm3', name: '牛三拼盛宴 (3-4人)', price: 858 },
+        { id: 'm4', name: '極上和牛霜降', price: 498 },
+        { id: 'm5', name: '安格斯無骨肩小排', price: 418 },
+        { id: 'm6', name: '牛培根', price: 318 },
+        { id: 'm7', name: '牛梅花', price: 318 },
+        { id: 'm8', name: '雪花牛', price: 318 },
+        { id: 'm9', name: '特選板腱牛', price: 318 },
+        { id: 'm10', name: '牡丹松阪豬', price: 398 },
+        { id: 'm11', name: '帶皮豬五花', price: 278 },
+        { id: 'm12', name: '特選豬梅花', price: 278 },
+        { id: 'm13', name: '小羔羊', price: 368 },
+        { id: 'm14', name: '滑嫩去骨雞腿肉', price: 258 }
+      ],
+      seafood: [
+        { id: 's1', name: '仙氣頂級海宴 (大)', price: 1188 },
+        { id: 's2', name: '仙氣海宴 (中)', price: 798 },
+        { id: 's3', name: '青鮮海宴 (蛤/鮭/鱸/蝦/魷)', price: 488 },
+        { id: 's4', name: '海鮮三寶 (干貝/白蝦/蛤)', price: 368 },
+        { id: 's5', name: '鮮蝦蛤蠣', price: 278 },
+        { id: 's6', name: '日本北海道干貝', price: 378 },
+        { id: 's7', name: '鮮味魷魚', price: 198 },
+        { id: 's8', name: '鮮甜蛤蜊', price: 168 },
+        { id: 's9', name: '廣島蠔 (4顆)', price: 338 },
+        { id: 's10', name: '台灣帶皮鱸魚片', price: 198 },
+        { id: 's11', name: '智利鮭魚片', price: 298 },
+        { id: 's12', name: '鮮甜白蝦', price: 328 }
+      ],
+      veg: [
+        { id: 'v1', name: '彩蔬寶盒', price: 228 },
+        { id: 'v2', name: '廣東菜', price: 98 },
+        { id: 'v3', name: '翠玉大白菜', price: 98 },
+        { id: 'v4', name: '高麗菜', price: 98 },
+        { id: 'v5', name: '木耳', price: 98 },
+        { id: 'v6', name: '甜玉米', price: 98 },
+        { id: 'v7', name: '娃娃菜', price: 138 },
+        { id: 'v8', name: '芋頭', price: 98 },
+        { id: 'v9', name: '玉米筍', price: 128 },
+        { id: 'v10', name: '雪白菇', price: 98 },
+        { id: 'v11', name: '金針菇', price: 98 },
+        { id: 'v12', name: '香菇', price: 98 },
+        { id: 'v13', name: '好菇雙拼 (鴻禧/雪白)', price: 168 },
+        { id: 'v14', name: '青絲豆包', price: 128 },
+        { id: 'v15', name: '絲滑豆捲', price: 128 },
+        { id: 'v16', name: '海鮮腐皮', price: 168 }
+      ],
+      balls: [
+        { id: 'b1', name: '精品綜合滑 (蝦/墨/干)', price: 438 },
+        { id: 'b2', name: '鮮蝦滑', price: 298 },
+        { id: 'b3', name: '墨魚滑', price: 298 },
+        { id: 'b4', name: '干貝花枝滑', price: 298 },
+        { id: 'b5', name: '特色綜合丸 (4種)', price: 258 },
+        { id: 'b6', name: '青花椒貢丸', price: 238 },
+        { id: 'b7', name: '藏椒爆漿貢丸', price: 238 },
+        { id: 'b8', name: '芥末爆漿貢丸', price: 238 },
+        { id: 'b9', name: '芋頭貢丸', price: 208 },
+        { id: 'b10', name: '軟骨貢丸', price: 208 },
+        { id: 'b11', name: '綜合餃 (蛋/魚/燕)', price: 208 },
+        { id: 'b12', name: '蛋餃', price: 98 },
+        { id: 'b13', name: '魚餃', price: 98 },
+        { id: 'b14', name: '燕餃', price: 98 }
+      ],
+      appetizers: [
+        { id: 'a1', name: '青花椒麻口水雞', price: 298 },
+        { id: 'a2', name: '牽腸掛肚滷味拼盤', price: 398 },
+        { id: 'a3', name: '肉排骨酥', price: 168 },
+        { id: 'a4', name: '蜂巢牛肚', price: 298 },
+        { id: 'a5', name: '膠原牛筋', price: 298 },
+        { id: 'a6', name: '百轉千迴大腸頭', price: 338 },
+        { id: 'a7', name: '老油條', price: 98 },
+        { id: 'a8', name: '驕公鼎牛肉麵', price: 499 },
+        { id: 'a9', name: '鮮香麻辣脆雞', price: 198 },
+        { id: 'a10', name: '功夫剁椒皮蛋', price: 148 },
+        { id: 'a11', name: '椒香炸芝麻湯圓', price: 198 },
+        { id: 'a12', name: '剝皮辣椒香酥餃', price: 148 }
+      ],
+      drinks: [
+        { id: 'd1', name: '青花椒生啤 (330cc)', price: 208 },
+        { id: 'd2', name: '青花椒生啤 (460cc)', price: 258 },
+        { id: 'd3', name: '茉莉花 IPA (330cc)', price: 168 },
+        { id: 'd4', name: '茉莉花 IPA (460cc)', price: 218 },
+        { id: 'd5', name: '冬瓜茶生啤 (330cc)', price: 168 },
+        { id: 'd6', name: '冬瓜茶生啤 (460cc)', price: 218 },
+        { id: 'd7', name: '金萱茶生啤 (330cc)', price: 168 },
+        { id: 'd8', name: '金萱茶生啤 (460cc)', price: 218 },
+        { id: 'd9', name: '洛神酸啤酒 (330cc)', price: 168 },
+        { id: 'd10', name: '洛神酸啤酒 (460cc)', price: 218 },
+        { id: 'd11', name: '青花椒啤酒 (瓶裝)', price: 198 },
+        { id: 'd12', name: '青花椒無酒精啤酒', price: 168 },
+        { id: 'd13', name: '青檸冬瓜無酒精啤酒', price: 168 },
+        { id: 'd14', name: '58度金門高粱 (300cc)', price: 600 },
+        { id: 'd15', name: '獺祭45清酒 (300cc)', price: 1080 },
+        { id: 'd16', name: '大摩雪莉12年 (700cc)', price: 2999 },
+        { id: 'd17', name: '冰鎮青花烏龍 (1L)', price: 138 },
+        { id: 'd18', name: '秘製酸梅汁 (920cc)', price: 138 },
+        { id: 'd19', name: '葡萄柚果汁 (920cc)', price: 168 },
+        { id: 'd20', name: '可口可樂 / 雪碧', price: 70 },
+        { id: 'd21', name: '青花椒冰淇淋', price: 88 }
+      ],
+      starch: [
+        { id: 'st1', name: '手感拉麵', price: 70 },
+        { id: 'st2', name: '紅薯粉條', price: 70 },
+        { id: 'st3', name: '烏龍麵', price: 70 }
+      ]
+    };
+
+    const categories = [
+      { id: 'sets', name: '多人套餐', icon: '🍲' },
+      { id: 'meat', name: '肉品', icon: '🔥' },
+      { id: 'seafood', name: '海鮮', icon: '🦐' },
+      { id: 'veg', name: '蔬菜', icon: '🥬' },
+      { id: 'balls', name: '餃丸滑', icon: '➕' },
+      { id: 'appetizers', name: '滷味小點', icon: '⭐' },
+      { id: 'drinks', name: '飲品甜酒', icon: '🍷' },
+      { id: 'starch', name: '主食', icon: '🍜' }
+    ];
+
+    const categoryNav = document.getElementById('categoryNav');
+    const content = document.getElementById('content');
+    const fabWrap = document.getElementById('fabWrap');
+    const cartCount = document.getElementById('cartCount');
+    const cartTotalSmall = document.getElementById('cartTotalSmall');
+    const cartTotalLarge = document.getElementById('cartTotalLarge');
+    const cartModal = document.getElementById('cartModal');
+    const cartBody = document.getElementById('cartBody');
+    const openCartBtn = document.getElementById('openCartBtn');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const buildSummaryBtn = document.getElementById('buildSummaryBtn');
+    const copySummaryBtn = document.getElementById('copySummaryBtn');
+    const summaryBox = document.getElementById('summaryBox');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    let activeCategory = 'sets';
+    let expandedSet = null;
+    let cart = [];
+    const setSelections = {};
+
+    function money(num){ return '$' + Number(num); }
+    function cartItemCount(){ return cart.reduce((s, i) => s + i.quantity, 0); }
+    function cartTotal(){ return cart.reduce((s, i) => s + i.totalPrice * i.quantity, 0); }
+
+    function getExtraPriceFromText(text){
+      const m = String(text).match(/\+\$(\d+)/);
+      return m ? Number(m[1]) : 0;
+    }
+
+    function defaultSelectionsForSet(setObj){
+      const result = {};
+      setObj.sections.forEach((section, idx) => {
+        if(section.type === 'fixed'){
+          result[idx] = [...section.options];
+        } else if(section.type === 'radio'){
+          result[idx] = section.options.length ? [section.options[0]] : [];
+        } else if(section.type === 'multi'){
+          result[idx] = section.options.slice(0, section.max || 1);
+        } else {
+          result[idx] = [];
+        }
+      });
+      return result;
+    }
+
+    function ensureSelections(setId){
+      if(!setSelections[setId]) setSelections[setId] = {};
+      const setObj = menuData.sets.find(s => s.id === setId);
+      if(setObj && Object.keys(setSelections[setId]).length === 0){
+        setSelections[setId] = defaultSelectionsForSet(setObj);
+      }
+      return setSelections[setId];
+    }
+
+    function isSelected(setId, sectionIndex, option){
+      const selected = (setSelections[setId] && setSelections[setId][sectionIndex]) || [];
+      return selected.includes(option);
+    }
+
+    function selectOption(setId, sectionIndex, option, type, max){
+      ensureSelections(setId);
+      if(!setSelections[setId][sectionIndex]) setSelections[setId][sectionIndex] = [];
+      const current = setSelections[setId][sectionIndex];
+
+      if(type === 'radio'){
+        setSelections[setId][sectionIndex] = [option];
+      } else if(type === 'checkbox'){
+        setSelections[setId][sectionIndex] = current.includes(option)
+          ? current.filter(v => v !== option)
+          : [...current, option];
+      } else if(type === 'multi'){
+        if(current.includes(option)){
+          setSelections[setId][sectionIndex] = current.filter(v => v !== option);
+        } else if(current.length < max){
+          setSelections[setId][sectionIndex] = [...current, option];
+        }
+      }
+      renderContent();
+    }
+
+    function renderNav(){
+      categoryNav.innerHTML = categories.map(cat => `
+        <button class="nav-btn ${activeCategory === cat.id ? 'active' : ''}" type="button" data-cat="${cat.id}">
+          <span>${cat.icon}</span><span>${cat.name}</span>
+        </button>
+      `).join('');
+
+      categoryNav.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderNav();
+          renderContent();
+        });
+      });
+    }
+
+    function optionHTML(setObj, section, sectionIndex, option){
+      const selected = isSelected(setObj.id, sectionIndex, option);
+      return `
+        <button class="option-item ${selected ? 'selected' : ''}" type="button"
+          data-set="${setObj.id}"
+          data-section="${sectionIndex}"
+          data-option="${encodeURIComponent(option)}"
+          data-type="${section.type}"
+          data-max="${section.max || ''}">
+          <span class="option-mark">${selected ? '✓' : ''}</span>
+          <span class="option-text">${option}</span>
+        </button>
+      `;
+    }
+
+    function renderSets(){
+      return `
+        <div class="section-stack">
+          ${menuData.sets.map(setObj => {
+            ensureSelections(setObj.id);
+            return `
+              <section class="set-card">
+                <div class="set-head ${expandedSet === setObj.id ? 'expanded' : ''}" data-expand="${setObj.id}">
+                  <div style="min-width:0;flex:1">
+                    <div class="set-title-row">
+                      <h3 class="set-title">${setObj.name}</h3>
+                      ${setObj.id.includes('npm') ? '<span class="limited">LIMITED</span>' : ''}
+                    </div>
+                    <div class="set-desc">${setObj.description}</div>
+                  </div>
+                  <div class="price-wrap">
+                    <div class="price">${money(setObj.price)}</div>
+                    <div class="arrow">${expandedSet === setObj.id ? '⌃' : '⌄'}</div>
+                  </div>
+                </div>
+                <div class="set-body ${expandedSet === setObj.id ? 'open' : ''}">
+                  ${setObj.sections.map((section, sectionIndex) => `
+                    <div class="section-block">
+                      <div class="section-title">${section.title}</div>
+                      ${section.note ? `<div class="section-note">${section.note}</div>` : ''}
+                      <div class="option-list">
+                        ${section.type === 'fixed'
+                          ? section.options.map(opt => `
+                            <div class="option-item fixed">
+                              <span class="option-mark">✓</span>
+                              <span class="option-text">${opt}</span>
+                            </div>
+                          `).join('')
+                          : section.options.map(opt => optionHTML(setObj, section, sectionIndex, opt)).join('')
+                        }
+                      </div>
+                      ${section.type === 'multi' ? `<div class="section-helper">此區最多可選 ${section.max || 1} 項</div>` : ''}
+                    </div>
+                  `).join('')}
+                  <button class="add-set-btn" type="button" data-add-set="${setObj.id}">＋ 加入點餐清單</button>
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderSingleCategory(){
+      const items = menuData[activeCategory] || [];
+      return `
+        <div class="list-wrap">
+          ${items.map(item => `
+            <div class="list-item">
+              <div style="min-width:0;flex:1">
+                <div class="item-name">
+                  <span>${item.name}</span>
+                  ${item.hot ? '<span class="hot">🔥</span>' : ''}
+                </div>
+                <div class="item-price">${money(item.price)}</div>
+              </div>
+              <button class="add-btn" type="button" data-add-item="${item.id}">＋</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderContent(){
+      content.innerHTML = activeCategory === 'sets' ? renderSets() : renderSingleCategory();
+
+      content.querySelectorAll('[data-expand]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          expandedSet = expandedSet === btn.dataset.expand ? null : btn.dataset.expand;
+          renderContent();
+        });
+      });
+
+      content.querySelectorAll('[data-set][data-section]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const setId = btn.dataset.set;
+          const sectionIndex = Number(btn.dataset.section);
+          const option = decodeURIComponent(btn.dataset.option);
+          const type = btn.dataset.type;
+          const max = Number(btn.dataset.max || 0);
+          selectOption(setId, sectionIndex, option, type, max);
+        });
+      });
+
+      content.querySelectorAll('[data-add-set]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const setObj = menuData.sets.find(s => s.id === btn.dataset.addSet);
+          addSetToCart(setObj);
+        });
+      });
+
+      content.querySelectorAll('[data-add-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = findSingleItemById(btn.dataset.addItem);
+          if(item) addSingleToCart(item);
+        });
+      });
+    }
+
+    function findSingleItemById(id){
+      const keys = ['meat','seafood','veg','balls','appetizers','drinks','starch'];
+      for(const key of keys){
+        const found = menuData[key].find(item => item.id === id);
+        if(found) return found;
+      }
+      return null;
+    }
+
+    function buildSetOrder(setObj){
+      const selections = ensureSelections(setObj.id);
+      let extraPrice = 0;
+      const details = [];
+
+      setObj.sections.forEach((section, sectionIndex) => {
+        let chosen = [];
+        if(section.type === 'fixed'){
+          chosen = [...section.options];
+        } else {
+          chosen = selections[sectionIndex] || [];
+        }
+        if(chosen.length){
+          details.push({ title: section.title, values: chosen });
+          chosen.forEach(opt => extraPrice += getExtraPriceFromText(opt));
+        }
+      });
+
+      return {
+        id: `order-${setObj.id}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+        sourceId: setObj.id,
+        type: 'set',
+        name: setObj.name,
+        quantity: 1,
+        basePrice: setObj.price,
+        extraPrice,
+        totalPrice: setObj.price + extraPrice,
+        details
+      };
+    }
+
+    function addSetToCart(setObj){
+      cart.push(buildSetOrder(setObj));
+      renderCart();
+    }
+
+    function addSingleToCart(item){
+      const existing = cart.find(c => c.type === 'single' && c.sourceId === item.id);
+      if(existing){
+        existing.quantity += 1;
+      } else {
+        cart.push({
+          id: `order-${item.id}`,
+          sourceId: item.id,
+          type: 'single',
+          name: item.name,
+          quantity: 1,
+          basePrice: item.price,
+          extraPrice: 0,
+          totalPrice: item.price,
+          details: []
+        });
+      }
+      renderCart();
+    }
+
+    function updateQty(itemId, delta){
+      cart = cart.map(item => item.id === itemId ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item);
+      renderCart();
+    }
+
+    function removeItem(itemId){
+      cart = cart.filter(item => item.id !== itemId);
+      renderCart();
+    }
+
+    function buildSummaryText(){
+      if(!cart.length) return '目前沒有任何餐點。';
+
+      const lines = ['青花驕｜訂單摘要', ''];
+      cart.forEach((item, idx) => {
+        lines.push(`${idx + 1}. ${item.name} x${item.quantity}｜${money(item.totalPrice * item.quantity)}`);
+        if(item.details && item.details.length){
+          item.details.forEach(detail => {
+            lines.push(`   - ${detail.title}：${detail.values.join('、')}`);
+          });
+          if(item.extraPrice > 0){
+            lines.push(`   - 加購金額：${money(item.extraPrice)}`);
+          }
+        }
+        lines.push('');
+      });
+      lines.push(`小計：${money(cartTotal())}`);
+      lines.push('＊另計 10% 服務費');
+      return lines.join('\n');
+    }
+
+    function renderCart(){
+      const count = cartItemCount();
+      const total = cartTotal();
+
+      cartCount.textContent = count;
+      cartTotalSmall.textContent = money(total);
+      cartTotalLarge.textContent = money(total);
+
+      if(count > 0){
+        fabWrap.classList.add('show');
+      } else {
+        fabWrap.classList.remove('show');
+      }
+
+      if(!cart.length){
+        cartBody.innerHTML = '<div class="empty">目前還沒有加入任何餐點</div>';
+        summaryBox.style.display = 'none';
+        summaryBox.textContent = '';
+        return;
+      }
+
+      cartBody.innerHTML = cart.map(item => `
+        <div class="cart-row">
+          <div>
+            <div class="cart-title">${item.name}</div>
+            <div class="cart-price">${money(item.totalPrice * item.quantity)}</div>
+            ${item.details && item.details.length ? `
+              <div class="detail-list">
+                ${item.details.map(detail => `<div><strong>${detail.title}</strong>：${detail.values.join('、')}</div>`).join('')}
+                ${item.extraPrice > 0 ? `<div><strong>加購金額</strong>：${money(item.extraPrice)}</div>` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div class="qty-row">
+            <div class="qty-box">
+              <button class="qty-btn" type="button" data-minus="${item.id}">－</button>
+              <div class="qty-num">${item.quantity}</div>
+              <button class="qty-btn" type="button" data-plus="${item.id}">＋</button>
+            </div>
+            <button class="remove-btn" type="button" data-remove="${item.id}">🗑</button>
+          </div>
+        </div>
+      `).join('');
+
+      cartBody.querySelectorAll('[data-minus]').forEach(btn => {
+        btn.addEventListener('click', () => updateQty(btn.dataset.minus, -1));
+      });
+      cartBody.querySelectorAll('[data-plus]').forEach(btn => {
+        btn.addEventListener('click', () => updateQty(btn.dataset.plus, 1));
+      });
+      cartBody.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => removeItem(btn.dataset.remove));
+      });
+    }
+
+    function openCart(){
+      cartModal.classList.add('open');
+      document.body.classList.add('modal-open');
+      cartModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCart(){
+      cartModal.classList.remove('open');
+      document.body.classList.remove('modal-open');
+      cartModal.setAttribute('aria-hidden', 'true');
+    }
+
+    openCartBtn.addEventListener('click', openCart);
+    closeCartBtn.addEventListener('click', closeCart);
+
+    buildSummaryBtn.addEventListener('click', () => {
+      summaryBox.textContent = buildSummaryText();
+      summaryBox.style.display = 'block';
+    });
+
+    copySummaryBtn.addEventListener('click', async () => {
+      const text = buildSummaryText();
+      summaryBox.textContent = text;
+      summaryBox.style.display = 'block';
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          copySummaryBtn.textContent = '已複製';
+          setTimeout(() => copySummaryBtn.textContent = '複製摘要', 1200);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          copySummaryBtn.textContent = '已複製';
+          setTimeout(() => copySummaryBtn.textContent = '複製摘要', 1200);
+        }
+      } catch (e) {
+        copySummaryBtn.textContent = '複製失敗';
+        setTimeout(() => copySummaryBtn.textContent = '複製摘要', 1200);
+      }
+    });
+
+    checkoutBtn.addEventListener('click', () => {
+      const text = buildSummaryText();
+      summaryBox.textContent = text;
+      summaryBox.style.display = 'block';
+      alert('已產生訂單摘要，可直接複製後傳給客戶或貼到表單。');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape') closeCart();
+    });
+
+    renderNav();
+    renderContent();
+    renderCart();
+  </script>
+</body>
+</html>
